@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AMZ SOLUTIONS DMC-FZCO</title>
+</head>
+
+<body>
+   <div class="topBar">
+    <div class="form-group">
+        <label>Agent Name / Remark</label>
+        <input id="agentRemark">
+        <label>Date</label>
+        <input type="date" id="travel">
+    </div>
+<div class="form-group">
+
+
+<div class="form-group">
+    <label>Adult</label>
+    <input id="adult" type="number" value="2">
+
+    <label>Child</label>
+    <input id="child" type="number" value="0">
+    <div id="childAgesBox"></div>
+    
+    <label>Infant</label>
+    <input id="infant" type="number" value="0">
+
+
+
+</div>
+    <label>Margin</label>
+    <input id="margin" type="number" value="0">
+</div>
+
+    <div class="box" id="activityBox">
+<label>
+    <input type="checkbox" id="selectAllActivitiesMain" onclick="toggleAllActivities(this)">
+    <b>Select All</b>
+</label>
+
+<div style="display:flex; gap:20px;">
+
+    <!-- ✈️ AIRPORT BOX (LEFT SIDE) -->
+    <div id="airportBox" class="box" style="min-width:180px;">
+        <b>Airport</b><br><br>
+
+
+<label><input type="checkbox" class="airportCheckbox" value="CMB" onchange="updateAirportSelection()"> CMB</label><br>
+<label><input type="checkbox" class="airportCheckbox" value="XSP" onchange="updateAirportSelection()"> XSP</label><br>
+<label><input type="checkbox" class="airportCheckbox" value="KUL" onchange="updateAirportSelection()"> KUL</label><br>
+
+</div>
+    <!-- 🎯 ACTIVITIES (RIGHT SIDE) -->
+    <div style="flex:1;">
+        <label>
+            <input type="checkbox" id="selectAllActivities" onclick="toggleAllActivities(this)">
+            <b>Select All Activities</b>
+        </label>
+
+        <div id="activityColumns" style="display:flex; gap:20px;"></div>
+</div>
+</div>
+</div>
+</div>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.0.2/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+
+    <style>
+.topBar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+#childAgesBox{
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+    min-height: 20px;
+    border: 1px solid red;
+}
+
+#activityBox {
+    max-height: 1000px;
+    overflow-y: auto;
+    overflow-x: auto;   /* ✅ horizontal scroll */
+}
+
+#activityList {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin-top: 1px;
+}
+
+#activityList div {
+display: flex;
+    align-items: center;
+    gap: 2px;
+    white-space: nowrap;        /* ✅ line break band */
+}
+
+        body { font-family: Segoe UI; background: #f4f6f9; padding: 20px; }
+        .box { background: #fff; padding: 15px; margin: 10px 0; border-radius: 10px; }
+button { 
+    padding: 6px 12px; 
+    margin: 5px; 
+    background: #007bff; 
+    color: #fff; 
+    border: none; 
+    border-radius: 6px; 
+    cursor: pointer; 
+    font-size: 13px;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+        textarea { width: 60%; height: 300px; }
+    /* ✅ ADD HERE */
+    #output b {  
+        color: #2c3e50;  
+    }  
+
+    #output {  
+        line-height: 1.6;  
+        font-size: 15px;  
+    }
+        input, select { padding: 5px; margin: 5px; }
+        .yellow{background:yellow;color:black;padding:8px;font-weight:bold;}
+        .red{color:red;font-weight:bold;}
+        .card { border: 1px solid #ddd; padding: 8px; margin: 5px; }
+.row {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.left {
+    width: 100%;
+}
+
+.right {
+    width: 80%;
+}
+.right .box {
+    margin-bottom: 20px;
+}
+.child-age-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.child-age-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    background: #f8f9fb;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+
+    padding: 10px;
+    width: 70px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.child-age-box label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #555;
+}
+
+.child-age-box input {
+    width: 100%;
+    text-align: center;
+    padding: 4px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+    </style>
+</head>
+
+    Destination
+    <select id="destination">
+        <option value="sri Lanka" selected>Sri Lanka</option>
+    </select><br>
+
+    Transfer Route
+    <select id="routeSelect">
+        <option value="auto">Auto</option>
+        <option value="oneway">1 Way</option>
+        <option value="twoway">2 Way</option>
+        <option value="threeway">3 Way</option>
+    </select><br>
+
+<button onclick="copyWhatsApp()">Copy for WhatsApp</button>
+<button onclick="saveQuote()">Save Quote</button>
+<button onclick="loadLastQuote()">Load Last</button>
+<button onclick="downloadPDF()">Download PDF</button>
+<button onclick="startCalc()">CALCULATE</button>
+
+</div>
+
+<div class="row">
+    <!-- LEFT SIDE -->
+    <div class="left">
+        <textarea id="inc"></textarea>
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="right">
+
+        <div class="box" id="breakdown"></div>
+        <div class="box" id="output"></div>
+    </div>
+
+</div>
+
+
+<!-- SAVED QUOTES NOW AT BOTTOM -->
+<h3>Saved Quotes</h3>
+Agent Filter: <input id="agentFilter" placeholder="Agent name">
+Ref Filter: <input id="refFilter" placeholder="Reference number">
+<button onclick="applyFilters()">Filter</button>
+<button onclick="clearFilters()">Clear Filters</button>
+<h3>Saved Quotes (<span id="quoteCount">0</span>)</h3>
+<div id="savedQuotesList" class="box"></div>
+
+<div id="debug" class="box"></div>
+<input type="file" onchange="handleFile(this.files[0])">
+
+
+<script>
+if(typeof applyGlobalSuggestion !== "undefined"){
+    window.applyGlobalSuggestion = applyGlobalSuggestion;
+}
+
+// ================= CLEAR FUNCTION =================
+function clearAll(){
+    document.getElementById("agentRemark").value = "";
+    document.getElementById("travel").value = "";
+    document.getElementById("adult").value = 2;
+    document.getElementById("child").value = 0;
+    document.getElementById("infant").value = 0;
+    document.getElementById("margin").value = 0;
+    document.getElementById("inc").value = "";
+    document.getElementById("output").innerHTML = "";
+    document.getElementById("breakdown").innerHTML = "";
+    generateChildAgeBoxes();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// ================= DATABASE =================
+
+
+const DB = {
+
+// ================= CITY =================
+"singapore flyer":{"type":"city","t":{"adult":37,"child":24,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":0},"pvt":{"suv":{"oneway":0,"twoway":100},"van":{"oneway":0,"twoway":110}},"full":"SINGAPORE FLYER + TIME CAPSULE"},
+"artscience museum":{"type":"city","t":{"adult":35,"child":29,"infant":0},"agePolicy":{"childMin":2,"childMax":11,"infantMax":1},"sic":{"twoway":0},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":35,"twoway":70}},"full":"ARTSCIENCE MUSEUM (FUTURE WORLD)"},
+"ice cream museum":{"type":"city","t":{"adult":45,"child":45,"infant":0},"agePolicy":{"childMin":2,"childMax":11,"infantMax":1},"sic":{"twoway":0},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":35,"twoway":70}},"full":"ICE CREAM MUSEUM"},
+"river cruise":{"type":"city","t":{"adult":24,"child":16,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":0},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":35,"twoway":70}},"full":"SINGAPORE RIVER CRUISE"},
+"duck tour":{"type":"city","t":{"adult":45,"child":36,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":0},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":35,"twoway":70}},"full":"SINGAPORE DUCK TOUR"},
+"snow city":{"type":"city","t":{"adult":15,"child":15,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":0},"pvt":{"suv":{"oneway":35,"twoway":70},"van":{"oneway":40,"twoway":80}},"full":"1 HOUR SNOW CITY SINGAPORE"},
+"marina bay sands sky park (before 4pm)":{"type":"city","t":{"adult":34,"child":29,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":35,"twoway":70}},"full":"MARINA BAY SANDS SKY PARK (BEFORE 4PM)"},
+"marina bay sands sky park (after 5pm)":{"type":"city","t":{"adult":38,"child":33,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":35,"twoway":70}},"full":"MARINA BAY SANDS SKY PARK (AFTER 5PM)"},
+
+// ================= CITY - GARDENS BY THE BAY =================
+
+"cloud forest":{"type":"city","subType":"gbtb","t":{"adult":0,"child":0,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":0},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":35,"twoway":70}},"full":"CLOUD FOREST - GARDENS BY THE BAY"},
+"flower dome":{"type":"city","subType":"gbtb","t":{"adult":0,"child":0,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":0},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":35,"twoway":70}},"full":"FLOWER DOME - GARDENS BY THE BAY"},
+"jurassic world":{"type":"city","subType":"gbtb","t":{"adult":0,"child":0,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":0},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":35,"twoway":70}},"full":"JURASSIC WORLD - GARDENS BY THE BAY"},
+"supertree observatory":{"type":"city","subType":"gbtb","t":{"adult":15,"child":11,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":35,"twoway":70}},"full":"SUPERTREE OBSERVATORY"},
+"floral fantasy":{"type":"city","subType":"gbtb","t":{"adult":14,"child":10,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":35,"twoway":70}},"full":"FLORAL FANTASY - GARDENS BY THE BAY"},
+"ocbc skyway":{"type":"city","subType":"gbtb","t":{"adult":16,"child":12,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":35,"twoway":70}},"full":"OCBC SKYWAY"},
+
+// ================= MANDAI =================
+"night safari":{"type":"mandai","t":{"adult":48,"child":35,"infant":0},"agePolicy":{"childMin":4,"childMax":7,"infantMax":3},"sic":{"twoway":12},"pvt":{"suv":{"oneway":40,"twoway":75,"threeway":115},"van":{"oneway":45,"twoway":85,"threeway":125}},"full":"NIGHT SAFARI WITH TRAM RIDE"},
+"singapore zoo":{"type":"mandai","t":{"adult":42,"child":29,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":0},"pvt":{"suv":{"oneway":40,"twoway":75},"van":{"oneway":45,"twoway":85}},"full":"SINGAPORE ZOO"},
+"bird paradise":{"type":"mandai","t":{"adult":43,"child":30,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":0},"pvt":{"suv":{"oneway":40,"twoway":75},"van":{"oneway":45,"twoway":85}},"full":"SINGAPORE BIRD PARK"},
+"river wonders":{"type":"mandai","t":{"adult":44,"child":33,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":0},"pvt":{"suv":{"oneway":40,"twoway":75},"van":{"oneway":45,"twoway":85}},"full":"SINGAPORE RIVER WONDERS"},
+"rainforest wild asia":{"type":"mandai","t":{"adult":39,"child":29,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":0},"pvt":{"suv":{"oneway":40,"twoway":75},"van":{"oneway":45,"twoway":85}},"full":"MANDAI RAINFOREST WILD ASIA"},
+
+
+
+// ================= SENTOSA =================
+"cable car mount faber":{"type":"sentosa","t":{"adult":21,"child":16,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":3},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":40,"twoway":75}},"full":"CABLE CAR - MOUNT FABER"},
+"cable car sentosa + mount faber":{"type":"sentosa","t":{"adult":24,"child":16,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":3},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":40,"twoway":75}},"full":"CABLE CAR (SENTOSA + MOUNT FABER)"},
+"cable car mount faber + wings of time":{"type":"sentosa","t":{"adult":31,"child":26,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":3},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":40,"twoway":75}},"full":"CABLE CAR (MOUNT FABER) + WINGS OF TIME"},
+"cable car full + wings of time":{"type":"sentosa","t":{"adult":34,"child":30,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":3},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":40,"twoway":75}},"full":"CABLE CAR (SENTOSA + MOUNT FABER) + WINGS OF TIME"},
+"madame tussauds 4 in 1":{"type":"sentosa","t":{"adult":23,"child":23,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":40,"twoway":75}},"full":"MADAME TUSSAUDS 4 IN 1"},
+"madame tussauds 5 in 1":{"type":"sentosa","t":{"adult":27,"child":27,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":40,"twoway":75}},"full":"MADAME TUSSAUDS 5 IN 1"},
+"sky helix":{"type":"sentosa","t":{"adult":15,"child":13,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":40,"twoway":75}},"full":"SKY HELIX"},
+"4d adventure 2 ride":{"type":"sentosa","t":{"adult":22,"child":22,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":40,"twoway":75}},"full":"4D ADVENTURE (2 RIDE)"},
+"4d adventure 3 ride":{"type":"sentosa","t":{"adult":32,"child":25,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":40,"twoway":75}},"full":"4D ADVENTURE (3 RIDE)"},
+"4d adventure 4 in 1":{"type":"sentosa","t":{"adult":36,"child":32,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":40,"twoway":75}},"full":"4D ADVENTURE 4 IN 1"},
+"ifly normal":{"type":"sentosa","t":{"adult":93,"child":93,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":40,"twoway":75}},"full":"IFLY NORMAL TIME"},
+"ifly off peak":{"type":"sentosa","t":{"adult":90,"child":90,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":40,"twoway":75}},"full":"IFLY OFF PEAK"},
+"sentosa fun pass 60":{"type":"sentosa","t":{"adult":51,"child":51,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":40,"twoway":75}},"full":"SENTOSA FUN PASS 60"},
+"sentosa fun pass 90":{"type":"sentosa","t":{"adult":75,"child":75,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":40,"twoway":75}},"full":"SENTOSA FUN PASS 90"},
+"sentosa fun pass 130":{"type":"sentosa","t":{"adult":100,"child":100,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":40,"twoway":75}},"full":"SENTOSA FUN PASS 130"},
+"skyline luge non peak":{"type":"sentosa","t":{"adult":33,"child":33,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":0},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":40,"twoway":75}},"full":"3 RIDE SKYLINE LUGE NON PEAK"},
+"skyline luge peak":{"type":"sentosa","t":{"adult":38,"child":38,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":40,"twoway":75}},"full":"3 RIDE SKYLINE LUGE PEAK"},
+"wings of time":{"type":"sentosa","t":{"adult":14,"child":14,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":3},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":40,"twoway":75}},"full":"WINGS OF TIME"},
+"singapore oceanarium":{"type":"sentosa","t":{"adult":49,"child":41,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":3},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":40,"twoway":75}},"full":"SINGAPORE OCEANARIUM"},
+"adventure cove waterpark":{"type":"sentosa","t":{"adult":32,"child":27,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":10},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":40,"twoway":75}},"full":"ADVENTURE COVE WATERPARK"},
+"dolphin show":{"type":"sentosa","t":{"adult":100,"child":92,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"sic":{"twoway":0},"pvt":{"suv":{"oneway":35,"twoway":65},"van":{"oneway":40,"twoway":75}},"full":"DOLPHIN EXPERIENCE"},
+
+
+// ================= AIRPORT =================
+"bouncing net":{"type":"airport","t":{"adult":0,"child":0,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"rule":"ADD_ONLY_TICKET_COST_NO_TRANSFER","full":"BOUNCING NET"},
+"canopy park":{"type":"airport","t":{"adult":0,"child":0,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"rule":"ADD_ONLY_TICKET_COST_NO_TRANSFER","full":"CANOPY PARK"},
+"changi experience studio":{"type":"airport","t":{"adult":0,"child":0,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"rule":"ADD_ONLY_TICKET_COST_NO_TRANSFER","full":"CHANGI EXPERIENCE STUDIO"},
+"hedge maze":{"type":"airport","t":{"adult":0,"child":0,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"rule":"ADD_ONLY_TICKET_COST_NO_TRANSFER","full":"HEDGE MAZE"},
+"mastercard canopy bridge":{"type":"airport","t":{"adult":0,"child":0,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"rule":"ADD_ONLY_TICKET_COST_NO_TRANSFER","full":"MASTERCARD CANOPY BRIDGE"},
+"mirror maze":{"type":"airport","t":{"adult":0,"child":0,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"rule":"ADD_ONLY_TICKET_COST_NO_TRANSFER","full":"MIRROR MAZE"},
+"petal garden":{"type":"airport","t":{"adult":0,"child":0,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"rule":"ADD_ONLY_TICKET_COST_NO_TRANSFER","full":"PETAL GARDEN"},
+"rain vortex":{"type":"airport","t":{"adult":0,"child":0,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"rule":"ADD_ONLY_TICKET_COST_NO_TRANSFER","full":"RAIN VORTEX"},
+"shiseido forest valley":{"type":"airport","t":{"adult":0,"child":0,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"rule":"ADD_ONLY_TICKET_COST_NO_TRANSFER","full":"SHISEIDO FOREST VALLEY"},
+"topiary walk":{"type":"airport","t":{"adult":0,"child":0,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"rule":"ADD_ONLY_TICKET_COST_NO_TRANSFER","full":"TOPIARY WALK"},
+"walking net":{"type":"airport","t":{"adult":0,"child":0,"infant":0},"agePolicy":{"childMin":3,"childMax":11,"infantMax":2},"rule":"ADD_ONLY_TICKET_COST_NO_TRANSFER","full":"WALKING NET"}
+
+};
+
+
+
+
+
+
+
+
+
+function renderActivities(){
+
+    let container = document.getElementById("activityColumns");
+    container.innerHTML = "";
+
+    let selectedDestination = document.getElementById("destination").value.toLowerCase();
+
+    fetch("https://script.google.com/macros/s/AKfycbyMEhbS0jTWXLRig7s2NfTQGWidFhf7GhO6SIwqRFYGfV8kg6P6U9CDtuGOxTsATByg/exec")
+    .then(res => res.json())
+    .then(data => {
+
+        let col = document.createElement("div");
+        col.id = "activityList";
+
+        data.forEach(act => {
+
+            if(!act.destination) return;
+
+            // ✅ destination filter
+            if(act.destination.toLowerCase().trim() !== selectedDestination) return;
+
+            let div = document.createElement("div");
+
+            div.innerHTML = `
+                <label>
+                    <input type="checkbox" 
+                           class="activityCheckbox" 
+                           value="${act.key}">
+                    ${act.name}
+                </label>
+            `;
+
+            col.appendChild(div);
+        });
+
+        container.appendChild(col);
+
+    })
+    .catch(err => {
+        console.error("Fetch error:", err);
+    });
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function generateChildAgeBoxes(){
+    let count = Number(document.getElementById("child").value) || 0;
+    let box = document.getElementById("childAgesBox");
+
+    box.innerHTML = "";
+
+    for(let i = 0; i < count; i++){
+        box.innerHTML += `
+            <div class="child-age-box">
+                <label>Age ${i+1}</label>
+                <input type="number" class="childAge" min="0">
+            </div>
+        `;
+    }
+}
+
+
+window.onload = function(){
+
+    let childInput = document.getElementById("child");
+
+    // initial render
+    generateChildAgeBoxes();
+
+    // LIVE update on change
+    childInput.addEventListener("input", function(){
+        generateChildAgeBoxes();
+    });
+    renderActivities(); // ✅ IMPORTANT
+
+};
+
+</script>
+</body>
+</html>
